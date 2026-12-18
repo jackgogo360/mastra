@@ -981,4 +981,24 @@ describe('PGFilterTranslator', () => {
       ).toThrow();
     });
   });
+
+  describe('Date filter values', () => {
+    it('translates plain Date values as $eq ISO string alongside $eq form', () => {
+      const date = new Date('2024-01-02T03:04:05.000Z');
+      expect(translator.translate({ createdAt: date })).toEqual({
+        createdAt: { $eq: '2024-01-02T03:04:05.000Z' },
+      });
+      expect(translator.translate({ createdAt: date, k: 1 })).toEqual({
+        createdAt: { $eq: '2024-01-02T03:04:05.000Z' },
+        k: { $eq: 1 },
+      });
+      expect(
+        translator.translate({
+          nested: { createdAt: date } as any,
+        }),
+      ).toEqual({
+        'nested.createdAt': { $eq: '2024-01-02T03:04:05.000Z' },
+      });
+    });
+  });
 });

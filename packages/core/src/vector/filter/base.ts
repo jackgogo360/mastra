@@ -256,7 +256,8 @@ abstract class BaseFilterTranslator<Filter = VectorFilter, Result = Filter> {
       value === undefined ||
       typeof value === 'string' ||
       typeof value === 'number' ||
-      typeof value === 'boolean'
+      typeof value === 'boolean' ||
+      value instanceof Date
     );
   }
 
