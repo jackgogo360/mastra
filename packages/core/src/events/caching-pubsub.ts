@@ -378,7 +378,8 @@ export class CachingPubSub extends PubSub {
    * Subscribe to live events on a topic (no replay).
    */
   async subscribe(topic: string, cb: EventCallback, options?: SubscribeOptions): Promise<void> {
-    await this.inner.subscribe(topic, cb, options);
+    const resolvedOptions: SubscribeOptions = options?.startFrom ? options : { ...options, startFrom: 'latest' };
+    await this.inner.subscribe(topic, cb, resolvedOptions);
   }
 
   /**

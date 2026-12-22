@@ -483,6 +483,26 @@ describe('CachingPubSub', () => {
       expect(subscribeSpy).toHaveBeenCalledWith('t', cb, options);
     });
 
+    it("defaults startFrom to 'latest' when omitted so live subscriptions do not replay", async () => {
+      const subscribeSpy = vi.fn(async () => {});
+      class StubInner extends PubSub {
+        async publish() {}
+        subscribe = subscribeSpy;
+        async unsubscribe() {}
+        async flush() {}
+      }
+      const wrapped = new CachingPubSub(new StubInner(), cache);
+      const cb = () => {};
+      await wrapped.subscribe('t', cb);
+      expect(subscribeSpy).toHaveBeenCalledWith('t', cb, { startFrom: 'latest' });
+
+      await wrapped.subscribe('t', cb, { group: 'workers' });
+      expect(subscribeSpy).toHaveBeenCalledWith('t', cb, { group: 'workers', startFrom: 'latest' });
+
+      await wrapped.subscribe('t', cb, { startFrom: 'earliest' });
+      expect(subscribeSpy).toHaveBeenCalledWith('t', cb, { startFrom: 'earliest' });
+    });
+
     it('reports supportsNativeBatching by delegating to the inner PubSub', () => {
       class NativeInner extends PubSub {
         get supportsNativeBatching() {
